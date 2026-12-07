@@ -15,6 +15,7 @@ public final class SneakyCardsPlugin extends JavaPlugin {
     private CardRegistry registry;
     private BinderStore binders;
     private Items items;
+    private MineSkin mineSkin;
     private DisplayManager displays;
     private BattleManager battles;
     private PromptManager prompts;
@@ -24,6 +25,7 @@ public final class SneakyCardsPlugin extends JavaPlugin {
     public void onEnable() {
         saveDefaultConfig();
         items = new Items(this);
+        mineSkin = new MineSkin(this);
         rules = new Rules(this);
         registry = new CardRegistry(this);
         registry.load();
@@ -82,6 +84,7 @@ public final class SneakyCardsPlugin extends JavaPlugin {
     public CardRegistry registry() { return registry; }
     public BinderStore binders() { return binders; }
     public Items items() { return items; }
+    MineSkin mineSkin() { return mineSkin; }
     public DisplayManager displays() { return displays; }
     public BattleManager battles() { return battles; }
     public PromptManager prompts() { return prompts; }

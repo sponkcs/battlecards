@@ -11,6 +11,7 @@ mannequin-hover: 0.3        # how far the mannequin floats above its card (block
 mannequin-size: 0.28        # mannequin scale; 1.0 = player size
 turn-menu-delay-ticks: 40   # wait before the turn menu opens by itself (20 ticks = 1 s; -1 = never, use right-click or /sc turn)
 pause-after-attack-ticks: 30  # pause after a move before the next turn starts
+mineskin-api-key: ""          # free key from https://account.mineskin.org/keys: lets the card creator turn any skin image link into a skin
 placeholder-skin: "Steve"   # used by cards whose skin is "placeholder". Put a textures.minecraft.net link of tools/placeholder_skin.png here
 resource-pack:
   url: ""                   # public link to sneakycards-resourcepack.zip

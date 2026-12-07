@@ -75,12 +75,10 @@ public final class AdminMenu implements InventoryHolder {
         set(0, it.menu("name_tag", "Card name", NamedTextColor.WHITE, 1, or(d.name, "(not set)"), "Click, then type in chat"),
                 t -> ask("Type the card name.", v -> d.name = v));
         set(1, it.menu("skin", "Skin", NamedTextColor.WHITE, 1, or(d.skin, "(not set)"),
-                        "A textures.minecraft.net link or a username", "Click, then type in chat"),
-                t -> ask("Paste the skin link or type a username.", v -> {
-                    String c = Card.cleanSkin(v);
-                    if (Card.validSkin(c)) { d.skin = c; player.sendMessage(Component.text("Skin set: " + c, NamedTextColor.GREEN)); }
-                    else err("That isn't a skin link. Use the http://textures.minecraft.net/texture/... link from mineskin.org, or a username.");
-                }));
+                        "Paste a link to a skin image (PNG) in chat:", "it's turned into a skin with MineSkin.",
+                        "Also works: a mineskin.org skin page, a", "textures.minecraft.net link, or a username.",
+                        "Set the Arms option first for slim skins.", "Click, then paste in chat"),
+                t -> ask("Paste the link to the skin image (a direct .png link, e.g. from Imgur, Discord or NameMC), a mineskin.org skin link, or a username.", this::setSkin));
         set(2, it.menu("collection", "Title", NamedTextColor.WHITE, 1, or(d.title, "(none)"),
                         "Optional flavour text under the name", "Click, then type in chat ('none' to clear)"),
                 t -> ask("Type the card's title, for example off-duty. Type 'none' to clear it.", v -> d.title = v.equalsIgnoreCase("none") ? "" : v));
@@ -183,6 +181,31 @@ public final class AdminMenu implements InventoryHolder {
             d.moveDamage[k] = Math.max(0, max - 10 * RNG.nextInt(2));
         }
         d.clamp();
+    }
+
+    /** Skin input from chat: usernames and textures.minecraft.net links are used as they are; other links go through MineSkin. */
+    private void setSkin(String v) {
+        String c = Card.cleanSkin(v);
+        boolean viaMineSkin = c.startsWith("http") && (!Card.validSkin(c) || MineSkin.isMineSkinPage(c));
+        if (!viaMineSkin) {
+            if (Card.validSkin(c)) { d.skin = c; player.sendMessage(Component.text("Skin set: " + c, NamedTextColor.GREEN)); }
+            else err("That isn't a link or a username. Paste a link to the skin's PNG image, or type a player name.");
+            return;
+        }
+        MineSkin ms = plugin.mineSkin();
+        if (!ms.configured()) {
+            err("MineSkin isn't set up yet: get a free API key at https://account.mineskin.org/keys, put it in config.yml as mineskin-api-key, then run /cardadmin reload.");
+            return;
+        }
+        player.sendMessage(Component.text("Making the skin with MineSkin (" + (d.slim ? "slim" : "classic") + " arms)... this takes a few seconds.", NamedTextColor.GRAY));
+        final Draft draft = d;
+        ms.fetch(c, d.slim, d.name, res -> {
+            draft.skin = res.url();
+            if (!player.isOnline()) return;
+            player.sendMessage(Component.text("Skin ready! The card and its mannequin will use it.", NamedTextColor.GREEN));
+            player.playSound(player.getLocation(), org.bukkit.Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 0.6f, 1.4f);
+            if (player.getOpenInventory().getTopInventory().getHolder() instanceof AdminMenu) new AdminMenu(plugin, player).open();
+        }, msg -> { if (player.isOnline()) err(msg); });
     }
 
     private void err(String m) { player.sendMessage(Component.text(m, NamedTextColor.RED)); }
